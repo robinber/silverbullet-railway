@@ -1,0 +1,84 @@
+# SilverBullet on Railway
+
+A private Markdown knowledge base for people and agents. Runs **SilverBullet 3.0.1** with its web editor, HTTP API and native OAuth MCP endpoint.
+
+The Dockerfile pins the official `3.0.1-slim` image by digest. Notes, accounts, OAuth state, search indexes and Git revision history live in one persistent `/data` volume. This repository contains deployment code and generic starter pages only. It does not contain your notes or credentials.
+
+## Deploy on Railway
+
+1. Create a service from this repository in a new Railway project. Keep one replica and disable sleeping.
+2. Attach a persistent volume at `/data` **before the first successful start**.
+3. Set `SB_ADMIN_USERNAME` (default: `robin`) and a randomly generated `SB_ADMIN_PASSWORD` of at least 24 characters. Store the password in Railway Variables, not Git.
+4. Generate a Railway HTTPS domain pointing to port `3000` before starting. `RAILWAY_PUBLIC_DOMAIN` supplies the OAuth public URL. For a custom domain, set `PUBLIC_URL=https://notes.example.com`.
+5. Deploy. `railway.toml` sets the Docker build and the `/.instance` health check.
+6. Enable daily backups for the volume in Railway. Create an initial snapshot and test restoring to a separate environment before relying on backups.
+
+Provisioning runs offline before the HTTP listener starts. The first boot creates the administrator and a private `Notes` space. There is no public setup wizard. Later boots preserve the existing configuration, accounts and notes.
+
+Open the domain and sign in. The dashboard is at `/.dashboard/`. Find the initial password in Railway's `SB_ADMIN_PASSWORD` variable. After changing the password in SilverBullet, use the new password: changing the bootstrap variable does not reset an existing account.
+
+The first space includes `Accueil`, `Inbox`, `Projets` and `AGENTS`. These pages are copied only during provisioning; redeploying never replaces your edits.
+
+## Connect agents
+
+Add this remote MCP URL to a client that supports **Streamable HTTP and OAuth**:
+
+```text
+https://YOUR_DOMAIN/.mcp
+```
+
+Sign in through the OAuth browser flow and authorize the `Notes` space. Each client gets its own revocable connection. Use a separate non-administrator account with write access to selected spaces when connecting an agent that should not access all your spaces.
+
+The core workflow uses `help`, `search`, `read`, `write` and `edit`. Read before editing; use the returned revision to avoid overwriting another client's changes. Ask agents explicitly to consult the base and save relevant results. Connecting MCP alone does not make them do that automatically.
+
+The native MCP implementation is marked experimental upstream. Its OAuth connections currently require write access. API tokens do **not** authenticate the MCP endpoint.
+
+For scripts, create an API token in the account settings and use the [HTTP API](https://docs.silverbullet.md/Integrations/HTTP%20API), with `Authorization: Bearer <token>` and `X-Sync-Mode: true`:
+
+- `GET /.fs` lists files.
+- `GET /.fs/path.md` reads a file.
+- `PUT /.fs/path.md` writes a file; use `If-Match` or `If-None-Match` for conditional writes.
+- `POST /.search/query` searches notes.
+
+Shell execution and the browser Runtime API are disabled. The slim image does not include Chromium, so MCP Lua execution, rendered-page reads and screenshots are unavailable. Full-text search works without a model or an external API key; semantic search is not configured.
+
+## Run on a VPS or locally
+
+Docker Compose binds the service to loopback. For a VPS, put your HTTPS reverse proxy in front of port 3000, forwarding all paths, and use the public HTTPS URL below.
+
+```sh
+export SB_ADMIN_USERNAME=robin
+export SB_ADMIN_PASSWORD="$(openssl rand -hex 24)"
+export PUBLIC_URL=http://localhost:3000
+docker compose up --build -d
+```
+
+Save the initial password in your password manager before unsetting the variable. Keep the named Docker volume. Never use `docker compose down --volumes` on an instance whose data you need.
+
+## Verification
+
+Python 3, no third-party packages:
+
+```sh
+python3 scripts/smoke.py https://YOUR_DOMAIN --username robin
+```
+
+The script asks for the password without echoing it, or reads `SB_ADMIN_PASSWORD`. It checks the version, denial of anonymous access, two independent OAuth MCP clients, creation, cross-client reading, search, editing, stale-write rejection and disabled shell execution. It deletes its unique temporary note and revokes its temporary grants. Deleted test notes may remain in Git history.
+
+After a deploy, also write a test note, restart the service, and verify that the note and login still work. Infrastructure-specific verification belongs outside this public repository.
+
+## Backups and updates
+
+Back up the **entire `/data` directory**, including hidden files and the `spaces/notes/.git` history. Git revisions help recover edits but are not an off-server backup. On a VPS, stop the service before taking a filesystem archive; copy the archive to separate storage and test a restore.
+
+Restore into an empty volume with this same image version and preserve ownership (UID/GID 1000). The existing `users.json` prevents reprovisioning. Treat backups as private: they contain notes and authentication state.
+
+Updates are explicit: change the image version and digest, review the upstream migration notes, back up `/data`, then redeploy. This project does not upgrade SilverBullet automatically. If changing domain, also update the primary server URL in the dashboard and reconnect OAuth clients.
+
+## Upstream
+
+- [SilverBullet](https://silverbullet.md/)
+- [Release 3.0.1](https://github.com/silverbulletmd/silverbullet/releases/tag/3.0.1)
+- [MCP documentation for 3.0.1](https://github.com/silverbulletmd/silverbullet/blob/3.0.1/docs/Integrations/MCP.md)
+
+Deployment code in this repository is MIT licensed. SilverBullet and the container's dependencies retain their own licenses.

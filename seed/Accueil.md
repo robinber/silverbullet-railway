@@ -1,0 +1,9 @@
+# Notes
+
+Un espace commun pour tes notes et tes agents.
+
+- [[Inbox]] : idées et informations à classer.
+- [[Projets]] : contexte, décisions et comptes rendus.
+- [[AGENTS]] : consignes pour les agents connectés.
+
+Crée une note en suivant un lien entre doubles crochets, puis écris en Markdown.

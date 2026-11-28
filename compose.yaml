@@ -1,0 +1,14 @@
+services:
+  silverbullet:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      SB_ADMIN_USERNAME: ${SB_ADMIN_USERNAME:-robin}
+      SB_ADMIN_PASSWORD: ${SB_ADMIN_PASSWORD:?Set the initial administrator password}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3000}
+    volumes:
+      - silverbullet-data:/data
+volumes:
+  silverbullet-data:
