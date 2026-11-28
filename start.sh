@@ -7,7 +7,10 @@ umask 077
 : "${PUID:=1000}"
 : "${PGID:=1000}"
 export SB_FOLDER PUID PGID
-mkdir -p "$SB_FOLDER"
+if ! mountpoint -q "$SB_FOLDER"; then
+    echo 'Mount a persistent volume at SB_FOLDER before starting.' >&2
+    exit 1
+fi
 
 # Provision offline, before the server can accept any network request.
 # On subsequent starts the volume, including changed passwords, is authoritative.

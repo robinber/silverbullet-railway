@@ -18,7 +18,6 @@ export default defineRailway(() => {
       sleepApplication: false,
       restartPolicyType: "ON_FAILURE",
       restartPolicyMaxRetries: 5,
-      requiredMountPath: "/data",
     },
     volumeMounts: { "/data": data },
     networking: { privateNetworkEndpoint: "silverbullet" },

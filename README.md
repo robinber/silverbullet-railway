@@ -71,13 +71,13 @@ After a deploy, also write a test note, restart the service, and verify that the
 
 Back up the **entire `/data` directory**, including hidden files and the `spaces/notes/.git` history. Git revisions help recover edits but are not an off-server backup. On a VPS, stop the service before taking a filesystem archive; copy the archive to separate storage and test a restore.
 
-On Railway, the CLI can export the volume to a private local folder:
+On Railway, use the authenticated CLI and the export script from the linked repository directory:
 
 ```sh
-railway volume --service SilverBullet files --volume silverbullet-volume download / ./backups/export
+python3 scripts/backup.py ./backups/silverbullet-backup.tar.gz
 ```
 
-Quiesce writes for the export and protect the local folder. A live recursive copy is not a transactionally consistent snapshot; verify the exported files and test restoring them. Automating off-platform backups requires a separate destination and scheduler.
+The archive is private (mode 0600) and contains credentials; it is not encrypted. Quiesce writes for the export and protect the local folder. A live recursive copy is not a transactionally consistent snapshot; verify the exported files and test restoring them. Automating off-platform backups requires a separate destination and scheduler.
 
 Restore into an empty volume with this same image version and preserve ownership (UID/GID 1000). The existing `users.json` prevents reprovisioning. Treat backups as private: they contain notes and authentication state.
 
