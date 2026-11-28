@@ -1,10 +1,12 @@
-# Notes
+# Base de connaissances
 
-Un espace commun pour tes notes et tes agents.
+Contexte durable des projets : décisions, hypothèses, résultats et sources.
 
-- [[Inbox]] : idées et informations à classer.
-- [[Projets]] : contexte, décisions et comptes rendus.
-- [[AGENTS]] : consignes pour les agents connectés.
-- [[Guides/Agents]] : connexion MCP et exemples d'utilisation.
+## Où chercher
 
-Crée une note en suivant un lien entre doubles crochets, puis écris en Markdown.
+- [[Projets]] — fiches de référence, décisions et comptes rendus.
+- [[Inbox]] — informations à classer.
+
+Commence par la fiche du projet et consulte ses sources selon les besoins de la tâche. Les états documentés doivent être lus avec leur date.
+
+Avant de créer ou modifier une note, lis [[AGENTS]]. Pour connecter un client, consulte [[Guides/Agents]].
