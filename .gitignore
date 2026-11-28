@@ -2,7 +2,9 @@
 .env.*
 !.env.example
 .DS_Store
-.railway/
+.railway/*
+!.railway/railway.ts
+node_modules/
 data/
 backups/
 __pycache__/

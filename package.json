@@ -1,0 +1,12 @@
+{
+  "name": "silverbullet-railway-deployment",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "plan": "railway config plan",
+    "apply": "railway config apply"
+  },
+  "devDependencies": {
+    "railway": "3.19.1"
+  }
+}

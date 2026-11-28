@@ -10,8 +10,8 @@ The Dockerfile pins the official `3.0.1-slim` image by digest. Notes, accounts, 
 2. Attach a persistent volume at `/data` **before the first successful start**.
 3. Set `SB_ADMIN_USERNAME` (default: `robin`) and a randomly generated `SB_ADMIN_PASSWORD` of at least 24 characters. Store the password in Railway Variables, not Git.
 4. Generate a Railway HTTPS domain pointing to port `3000` before starting. `RAILWAY_PUBLIC_DOMAIN` supplies the OAuth public URL. For a custom domain, set `PUBLIC_URL=https://notes.example.com`.
-5. Deploy. `railway.toml` sets the Docker build and the `/.instance` health check.
-6. Enable daily backups for the volume in Railway. Create an initial snapshot and test restoring to a separate environment before relying on backups.
+5. Clone this repository locally, run `npm ci`, and link its directory to this project with `railway link`. Review `.railway/railway.ts`, then run `railway config plan` and `railway config apply`. This sets the Docker build, the `/.instance` health check and the required volume mount. Variables remain managed in Railway, outside source control. IaC changes need an explicit CLI apply; pushes to `main` deploy application changes automatically.
+6. On a Pro workspace, enable scheduled volume backups. Railway's API currently refuses native manual snapshots and schedules on Hobby. On Hobby, export the data to separate storage instead; an initial local export is not an automatic backup schedule.
 
 Provisioning runs offline before the HTTP listener starts. The first boot creates the administrator and a private `Notes` space. There is no public setup wizard. Later boots preserve the existing configuration, accounts and notes.
 
@@ -70,6 +70,14 @@ After a deploy, also write a test note, restart the service, and verify that the
 ## Backups and updates
 
 Back up the **entire `/data` directory**, including hidden files and the `spaces/notes/.git` history. Git revisions help recover edits but are not an off-server backup. On a VPS, stop the service before taking a filesystem archive; copy the archive to separate storage and test a restore.
+
+On Railway, the CLI can export the volume to a private local folder:
+
+```sh
+railway volume --service SilverBullet files --volume silverbullet-volume download / ./backups/export
+```
+
+Quiesce writes for the export and protect the local folder. A live recursive copy is not a transactionally consistent snapshot; verify the exported files and test restoring them. Automating off-platform backups requires a separate destination and scheduler.
 
 Restore into an empty volume with this same image version and preserve ownership (UID/GID 1000). The existing `users.json` prevents reprovisioning. Treat backups as private: they contain notes and authentication state.
 
