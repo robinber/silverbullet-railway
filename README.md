@@ -17,7 +17,7 @@ Provisioning runs offline before the HTTP listener starts. The first boot create
 
 Open the domain and sign in. The dashboard is at `/.dashboard/`. Find the initial password in Railway's `SB_ADMIN_PASSWORD` variable. After changing the password in SilverBullet, use the new password: changing the bootstrap variable does not reset an existing account.
 
-The first space includes `Accueil`, `Inbox`, `Projets` and `AGENTS`. These pages are copied only during provisioning; redeploying never replaces your edits.
+The first space includes `Accueil`, `Inbox`, `Projets`, `AGENTS`, three native skills and an agent guide. These pages are copied only during provisioning; redeploying never replaces your edits or adds new starter pages to an existing space.
 
 ## Connect agents
 
@@ -32,6 +32,18 @@ Sign in through the OAuth browser flow and authorize the `Notes` space. Each cli
 The core workflow uses `help`, `search`, `read`, `write` and `edit`. Read before editing; use the returned revision to avoid overwriting another client's changes. Ask agents explicitly to consult the base and save relevant results. Connecting MCP alone does not make them do that automatically.
 
 The native MCP implementation is marked experimental upstream. Its OAuth connections currently require write access. API tokens do **not** authenticate the MCP endpoint.
+
+### Native skills
+
+Open `Skills` in the space for the catalog and `Guides/Agents` for connection commands, prompts and authoring instructions. Starter skills are ordinary Markdown pages tagged `meta/skill`:
+
+- `Skills/reprendre-projet`: recover project context and documented next steps.
+- `Skills/memoriser-connaissance`: save requested knowledge without duplicating existing notes.
+- `Skills/passation-agent`: save a handoff another agent can read.
+
+Ask an agent to call `help` with `{"space":"notes"}`, then `read` with `{"space":"notes","page":"Skills/reprendre-projet"}` and apply the instructions to your project. The skill body is loaded on demand; editing it does not refresh an agent's existing context automatically. These are SilverBullet's native page-based skills, not automatically installed client slash commands or the separate MCP Skills extension.
+
+On an existing installation, add the missing Markdown pages from `seed/Skills/`, `seed/Skills.md` and `seed/Guides/Agents.md` through the editor or MCP, and link them from your existing home page. Review any existing page before editing it; the seed folder is a starter copy, not a synchronization source.
 
 For scripts, create an API token in the account settings and use the [HTTP API](https://docs.silverbullet.md/Integrations/HTTP%20API), with `Authorization: Bearer <token>` and `X-Sync-Mode: true`:
 
