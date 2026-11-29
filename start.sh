@@ -28,7 +28,7 @@ if [[ ! -f "$SB_FOLDER/users.json" ]]; then
         primaryUrl: (if $url == "" then null else $url end),
         serverName: "Notes",
         mcp: true,
-        runtimeApi: false
+        runtimeApi: true
     }' > "$SB_FOLDER/server.json"
     cat > "$SB_FOLDER/spaces.json" <<'JSON'
 {
