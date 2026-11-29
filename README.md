@@ -2,7 +2,7 @@
 
 A private Markdown knowledge base for people and agents. Runs **SilverBullet 3.0.1** with its web editor, HTTP API and native OAuth MCP endpoint.
 
-The Dockerfile pins the official `3.0.1-slim` image by digest. Notes, accounts, OAuth state, search indexes and Git revision history live in one persistent `/data` volume. This repository contains deployment code and generic starter pages only. It does not contain your notes or credentials.
+The Dockerfile pins the official `3.0.1` image with Chromium headless shell by digest. Notes, accounts, OAuth state, search indexes, runtime browser profiles and Git revision history live in one persistent `/data` volume. This repository contains deployment code and generic starter pages only. It does not contain your notes or credentials.
 
 ## Deploy on Railway
 
@@ -40,7 +40,17 @@ For scripts, create an API token in the account settings and use the [HTTP API](
 - `PUT /.fs/path.md` writes a file; use `If-Match` or `If-None-Match` for conditional writes.
 - `POST /.search/query` searches notes.
 
-Shell execution and the browser Runtime API are disabled. The slim image does not include Chromium, so MCP Lua execution, rendered-page reads and screenshots are unavailable. Full-text search works without a model or an external API key; semantic search is not configured.
+The browser Runtime API is enabled on first boot. MCP clients with Runtime API permission can use `lua`, `screenshot` and `read` with `rendered: true`. Shell execution remains disabled. Full-text search works without a model or an external API key; semantic search is not configured.
+
+### Enable runtime on an existing installation
+
+Redeploying preserves the volume's configuration, including an existing `runtimeApi: false`. Sign in as an administrator, open **Dashboard → Settings → APIs**, enable **Enable runtime API**, and save. Administrators already have Runtime API access to every space. For other accounts, enable **Runtime API** in the space's access grid alongside write access.
+
+The dashboard saves the server toggle in `/data/server.json` and explicit member permissions in `/data/spaces.json`. For automation on SilverBullet 3.0.1, its session-authenticated admin API accepts `PUT /.dashboard/api/admin/server-config` with `{"runtimeApi":true}`; omitted settings are preserved and the change applies without restarting. Use the dashboard API rather than editing these files while the server runs.
+
+Chromium starts on the first runtime request for each user and space, stores its profile under `/data/.chrome-data`, and stops after 30 idle minutes by default. Monitor Railway memory after enabling it. Upstream launches Chromium with `--disable-dev-shm-usage`, so its shared-memory files use `/tmp` instead of the container's small `/dev/shm` mount.
+
+Verify with MCP `help` (`notes` must show `Runtime: yes`), `lua` with `1 + 1` (result `2`), and `read` of `Accueil` with `rendered: true`.
 
 ## Run on a VPS or locally
 
